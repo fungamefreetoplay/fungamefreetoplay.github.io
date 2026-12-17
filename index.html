@@ -566,6 +566,16 @@
     </div>
   </section>
 
+  <!-- ======== LE SITE EN CHIFFRES (visiteurs) ======== -->
+  <section id="visiteurs">
+    <h2 class="titre-section">Le site en chiffres</h2>
+    <div class="infos">
+      <div class="info-carte"><span class="emoji">🌍</span><h4 id="nb-visites-site">…</h4><p>Visites du site (toutes les personnes)</p></div>
+      <div class="info-carte"><span class="emoji">⭐</span><h4 id="nb-fideles">…</h4><p>Utilisateurs fidèles (+ de 5 visites)</p></div>
+      <div class="info-carte"><span class="emoji">👤</span><h4 id="mes-visites">0</h4><p>Tes visites (depuis maintenant)</p></div>
+    </div>
+  </section>
+
   <!-- ======== NOS JEUX (tout en bas) ======== -->
   <section id="jeux">
     <h2 class="titre-section">Nos jeux</h2>
@@ -908,5 +918,43 @@
   }
 })();
 </script>
+
+<script>
+/* ===== Compteur de visiteurs (sans serveur — Abacus + localStorage) ===== */
+(function(){
+  function lire(k,d){try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}}
+  function ecrire(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  var API="https://abacus.jasoncameron.dev";
+
+  /* 1) tes visites personnelles (compteur depuis l'installation du système) */
+  var mes=lire("fgfp_mesvisites",0)+1;
+  ecrire("fgfp_mesvisites",mes);
+  var el=document.getElementById("mes-visites");
+  if(el){
+    el.textContent=mes;
+    if(mes>5)el.title="Utilisateur fidèle !";
+  }
+
+  /* 2) compteurs globaux (le ?cb= évite la mise en cache par le navigateur) */
+  function majCompteur(id,url){
+    var e2=document.getElementById(id);
+    if(!e2)return;
+    fetch(url+"&cb="+Date.now()).then(function(r){return r.json()}).then(function(j){
+      if(j&&typeof j.value!=="undefined")e2.textContent=j.value;
+      else e2.textContent="0";
+    }).catch(function(){e2.textContent="—"});
+  }
+  majCompteur("nb-visites-site",API+"/hit/fgfp/visites-site.json?x=1");
+
+  /* 3) utilisateurs fidèles : chaque personne compte UNE seule fois, quand elle dépasse 5 visites */
+  if(mes>5&&!lire("fgfp_fidele_compte",false)){
+    ecrire("fgfp_fidele_compte",true);
+    majCompteur("nb-fideles",API+"/hit/fgfp/fideles.json?x=1");
+  }else{
+    majCompteur("nb-fideles",API+"/get/fgfp/fideles.json?x=1");
+  }
+})();
+</script>
+
 </body>
 </html>
