@@ -457,6 +457,51 @@
     footer .nom { color: var(--violet-clair); font-weight: 700; letter-spacing: 3px; }
     footer a { color: var(--violet-clair); text-decoration: none; }
     footer a:hover { text-shadow: 0 0 12px rgba(139, 92, 246, 0.8); }
+
+    /* ===== Mobile en PAYSAGE : tout tient sur l'écran ===== */
+    @media (max-width: 950px) and (orientation: landscape) {
+      section { padding: 26px 16px; }
+      .hero { min-height: auto; padding: 24px 16px 18px; }
+      .logo { margin-bottom: 12px; padding: 7px 18px; font-size: 0.8rem; letter-spacing: 4px; }
+      .hero h1 { margin-bottom: 10px; }
+      .hero .sous-titre { font-size: 0.95rem; margin-bottom: 16px; }
+      .hero .btn { padding: 10px 24px; font-size: 0.9rem; }
+      .titre-section { margin-bottom: 12px; }
+      .titre-section::after { margin: 8px auto 0; width: 60px; }
+      .texte-but { font-size: 1rem; margin-bottom: 14px; }
+      .grille-jeux { gap: 12px; margin-top: 14px; }
+      .carte-jeu { padding: 16px 12px; border-radius: 16px; }
+      .carte-jeu .emoji { font-size: 1.9rem; margin-bottom: 6px; }
+      .carte-jeu h3 { font-size: 1rem; margin-bottom: 5px; }
+      .carte-jeu p { font-size: 0.78rem; line-height: 1.35; }
+      .badge { margin-top: 8px; padding: 3px 12px; font-size: 0.66rem; }
+      .infos { gap: 10px; margin-top: 14px; }
+      .info-carte { padding: 12px 10px; border-radius: 12px; }
+      .info-carte .emoji { font-size: 1.3rem; margin-bottom: 4px; }
+      .info-carte h4 { font-size: 0.88rem; margin-bottom: 4px; }
+      .info-carte p { font-size: 0.76rem; line-height: 1.35; }
+      nav { padding: 8px 10px; gap: 12px; }
+      nav a { font-size: 0.8rem; }
+      footer { padding: 14px; font-size: 0.78rem; }
+      #haut { right: 10px; bottom: 10px; width: 38px; height: 38px; font-size: 1rem; }
+    }
+
+    /* écrans très bas en paysage (téléphone) : on resserre encore plus */
+    @media (max-width: 950px) and (orientation: landscape) and (max-height: 440px) {
+      .hero { padding: 14px 12px 10px; }
+      .hero h1 { font-size: 1.7rem; margin-bottom: 6px; }
+      .hero .sous-titre { font-size: 0.85rem; margin-bottom: 10px; max-width: 90%; }
+      section { padding: 14px 12px; }
+      .texte-but { margin-bottom: 8px; font-size: 0.9rem; }
+      .carte-jeu { padding: 12px 10px; }
+      .carte-jeu p { font-size: 0.72rem; }
+    }
+
+    /* tactile : pas d'effets "hover" collants, zones de touche plus grandes */
+    @media (pointer: coarse) {
+      .carte-jeu:hover, .info-carte:hover, .btn-primaire:hover, .btn-secondaire:hover { transform: none; }
+      nav a { padding: 8px 12px; }
+    }
   </style>
 </head>
 <body>
