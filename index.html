@@ -2,691 +2,424 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FGFP.github.io</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>F.G.F.P : jeux gratuits et drôles dans ton navigateur</title>
+  <meta name="description" content="Cinq jeux gratuits et drôles à lancer dans ton navigateur, sans rien installer. Seul ou à deux sur le même clavier.">
+  <meta name="theme-color" content="#a3183f">
+  <link rel="stylesheet" href="accueil/font.css">
+  <link rel="stylesheet" href="accueil/opening.css">
+  <link rel="stylesheet" href="accueil/menu.css">
+  <script src="accueil/fan.js" defer></script>
+  <script src="accueil/menu.js" defer></script>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
     :root {
-      --noir: #050308;
-      --noir2: #0d0714;
-      --violet: #8b5cf6;
-      --violet-clair: #c4b5fd;
-      --violet-fonce: #6d28d9;
-      --texte: #ece9f7;
-      --muted: #a79fc4;
+      --encre: #14161f; --gris: #505667; --papier: #fff; --brume: #e9edf3;
+      --jaune: #ffd23f; --bleu: #1c4f9e; --terre: #2f2017;
+      --marge: clamp(1.25rem, 3.8vw, 6rem);
+      --entre: clamp(4.5rem, 9vw, 9rem);
     }
-
+    *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--papier); color: var(--encre); font: 400 1.0625rem/1.55 "Instrument Sans", system-ui, sans-serif; }
+    img { display: block; max-width: 100%; height: auto; }
+    .pixel { image-rendering: pixelated; }
+    h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+    [hidden] { display: none !important; }
 
-    body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: var(--noir);
-      color: var(--texte);
-      min-height: 100vh;
-      overflow-x: hidden;
+    /* Ouverture : le fond prend la couleur du jeu choisi */
+    .ts-sampler { --scene: #a3183f; --ink: #fff; --paper: var(--encre); --button-color: var(--jaune); --button-text: var(--encre); background: var(--scene); color: #fff; transition: background-color .45s ease; }
+    .ts-sampler > .title { font-family: "Anybody", system-ui, sans-serif; font-size: clamp(2rem, 4.9vw, 7.5rem); }
+    @media (min-width: 761px) {
+      .ts-sampler { grid-template-areas: "menu menu menu" "title title title" "context context context" "other work action"; grid-template-rows: auto auto auto 1fr; }
+      .ts-sampler > .menu { justify-self: stretch; }
+      .ts-sampler > .menu > [rel~=home] { margin-inline-end: auto; }
+      .ts-sampler > .title { margin-top: 1.5vw; }
+      .ts-sampler > .context { max-inline-size: none; }
+      .ts-sampler > .work { padding-block: 2.5vw 1vw; }
+      .ts-sampler > .action { align-self: center; }
     }
+    .ts-sampler > .work img { border-radius: 10px; box-shadow: 0 18px 40px rgb(0 0 0 / .35); aspect-ratio: 16/10; object-fit: cover; inline-size: min(100%, 58svh * 1.6); }
+    .ts-sampler > .other button { display: flex; align-items: center; gap: .75rem; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font-size: 1rem; line-height: 1.2; text-align: start; cursor: pointer; }
+    .ts-sampler > .other img { flex: none; inline-size: 72px; block-size: 45px; object-fit: cover; border-radius: 6px; }
+    .ts-sampler > .other button[aria-pressed="true"] { font-weight: 700; }
+    .ts-sampler > .other button[aria-pressed="true"]:not(:focus-visible) { outline: 0; }
+    .ts-sampler > .other button[aria-pressed="true"] img { outline: 3px solid var(--jaune); outline-offset: 2px; }
+    .ts-sampler > .other button:hover { text-decoration: underline; text-underline-offset: .2em; }
 
-    /* ===== Fond animé : halos violets ===== */
-    .fond {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background:
-        radial-gradient(ellipse 60% 45% at 15% 10%, rgba(139, 92, 246, 0.22), transparent 60%),
-        radial-gradient(ellipse 50% 40% at 85% 60%, rgba(109, 40, 217, 0.20), transparent 60%),
-        radial-gradient(ellipse 45% 35% at 50% 100%, rgba(168, 85, 247, 0.14), transparent 60%),
-        var(--noir);
-    }
+    /* Gabarit commun */
+    .bande { padding: var(--entre) var(--marge); scroll-margin-top: 0; }
+    .bande h2 { font: 560 clamp(min(1.9rem, 10.5vw), 4vw, 4rem)/1.06 "Anybody", system-ui, sans-serif; font-stretch: 118%; letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
+    .intro { max-width: 52ch; margin-top: 1rem; font-size: clamp(1.0625rem, 1.2vw, 1.3rem); }
+    .bouton { display: inline-block; min-height: 48px; padding: .72em 1.4em; border: 0; border-radius: 99px; background: var(--encre); color: #fff; font: 600 1rem/1.4 "Instrument Sans", system-ui, sans-serif; text-decoration: none; cursor: pointer; transition: transform .16s ease-out; }
+    .bouton:active { transform: scale(.97); }
+    .bouton.jaune { background: var(--jaune); color: var(--encre); }
+    .bouton.clair { background: var(--brume); color: var(--encre); }
+    @media (hover: hover) { .bouton:hover { text-decoration: underline; text-underline-offset: .2em; } }
 
-    .halo {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(110px);
-      z-index: -1;
-      opacity: 0.45;
-      animation: derive 14s ease-in-out infinite alternate;
-    }
+    /* Les jeux */
+    .jeux { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2.5rem, 4.5vw, 5rem) clamp(1.25rem, 2.5vw, 3rem); margin-top: clamp(2rem, 4vw, 4rem); }
+    .jeu { display: block; text-decoration: none; }
+    .jeu .vue { overflow: hidden; border-radius: 10px; }
+    .jeu img { width: 100%; aspect-ratio: 16/10; object-fit: cover; transition: transform .5s cubic-bezier(.23, 1, .32, 1); }
+    .jeu h3 { margin-top: 1.1rem; font: 600 clamp(1.35rem, 1.9vw, 2rem)/1.15 "Instrument Sans", system-ui, sans-serif; }
+    .jeu p { max-width: 54ch; margin-top: .45rem; color: var(--gris); }
+    .jeu .go { display: inline-block; margin-top: .7rem; color: var(--encre); font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
+    .j1 { grid-column: 1 / 8; } .j2 { grid-column: 8 / -1; align-self: end; }
+    .j3 { grid-column: 1 / 6; } .j4 { grid-column: 6 / -1; }
+    .j5 { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+    .j5 .vue { grid-column: 1 / 8; } .j5 > div:last-child { grid-column: 8 / -1; }
+    @media (hover: hover) { .jeu:hover img { transform: scale(1.03); } }
+    .suite { margin-top: clamp(2.5rem, 4vw, 4rem); color: var(--gris); }
 
-    .halo-1 {
-      width: 420px; height: 420px;
-      background: #7c3aed;
-      top: -120px; left: -100px;
-    }
+    /* À deux */
+    .deux { background: var(--terre); color: #fff; }
+    .claviers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 6rem); margin-top: clamp(2.5rem, 4vw, 4rem); }
+    .claviers h3 { font-size: 1.35rem; line-height: 1.2; }
+    table { width: 100%; margin-top: 1rem; border-collapse: collapse; }
+    th, td { padding: .7rem .75rem .7rem 0; text-align: start; vertical-align: middle; font-weight: 400; }
+    thead th { font-weight: 600; }
+    kbd { display: inline-block; min-width: 2.1em; margin: .12em .1em; padding: .22em .55em; border-radius: 6px; background: #fff; color: var(--encre); font: 600 .95rem/1.4 "Instrument Sans", system-ui, sans-serif; text-align: center; box-shadow: 0 3px 0 #b9a99b; }
+    .claviers .bouton { margin-top: 1.25rem; }
 
-    .halo-2 {
-      width: 360px; height: 360px;
-      background: #a855f7;
-      bottom: -100px; right: -80px;
-      animation-delay: -7s;
-    }
+    /* Codex */
+    .codex { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 7rem); align-items: center; background: var(--bleu); color: #fff; }
+    .creature { --i: 0; aspect-ratio: 1; background: url(accueil/creatures.png) calc(var(--i) * 100% / 11) 0 / 1200% 100% no-repeat; image-rendering: pixelated; }
+    .vedette { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.5rem; align-items: center; min-height: 15rem; }
+    .vedette h3 { font: 560 clamp(1.5rem, 2.4vw, 2.5rem)/1.1 "Anybody", system-ui, sans-serif; letter-spacing: -.03em; }
+    .vedette p { margin-top: .5rem; }
+    .choix { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; margin-top: 1.5rem; }
+    .choix button { padding: 12%; border: 0; border-radius: 8px; background: rgb(255 255 255 / .14); cursor: pointer; }
+    .choix button[aria-pressed="true"] { background: #fff; }
+    .codex .bouton { margin-top: 1.75rem; }
 
-    @keyframes derive {
-      from { transform: translate(0, 0) scale(1); }
-      to   { transform: translate(60px, 40px) scale(1.15); }
-    }
+    /* Le but */
+    .but > h2 { max-width: 34ch; }
+    #infos { padding-top: 0; }
+    .faits { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 1.5rem 2rem; max-width: 62rem; margin-left: auto; }
+    .faits dt { font-weight: 650; }
 
-    /* ===== Étoiles ===== */
-    .etoiles {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background-image:
-        radial-gradient(1.5px 1.5px at 20% 30%, rgba(196, 181, 253, 0.8), transparent),
-        radial-gradient(1px 1px at 40% 70%, rgba(196, 181, 253, 0.5), transparent),
-        radial-gradient(2px 2px at 60% 20%, rgba(196, 181, 253, 0.6), transparent),
-        radial-gradient(1px 1px at 80% 50%, rgba(196, 181, 253, 0.5), transparent),
-        radial-gradient(1.5px 1.5px at 10% 80%, rgba(196, 181, 253, 0.6), transparent),
-        radial-gradient(1px 1px at 90% 85%, rgba(196, 181, 253, 0.4), transparent),
-        radial-gradient(1.5px 1.5px at 50% 45%, rgba(196, 181, 253, 0.35), transparent),
-        radial-gradient(1px 1px at 30% 55%, rgba(196, 181, 253, 0.4), transparent);
-      animation: scintille 5s ease-in-out infinite alternate;
-    }
+    /* Stats */
+    .stats { background: var(--brume); }
+    .chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 3.5vw, 3.5rem) 2rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
+    .chiffres > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+    .chiffres dd { font: 560 clamp(2.25rem, 5vw, 5rem)/1 "Anybody", system-ui, sans-serif; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+    .chiffres dt { margin-top: .5rem; color: var(--gris); }
 
-    @keyframes scintille {
-      from { opacity: 0.5; }
-      to   { opacity: 1; }
-    }
+    /* Communauté */
+    #compte-ui { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
+    #compte-ui .pseudo { margin-right: .5rem; font-weight: 650; overflow-wrap: anywhere; }
+    .social { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2.5rem, 6vw, 7rem); margin-top: clamp(2.5rem, 4vw, 4rem); }
+    .social h3 { font-size: 1.35rem; line-height: 1.2; }
+    .ligne { display: flex; gap: .6rem; margin-top: 1rem; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    label + .ligne { margin-top: .4rem; }
+    input { width: 100%; min-width: 0; min-height: 48px; padding: .6rem .9rem; border: 1.5px solid #757c8d; border-radius: 10px; background: #fff; color: var(--encre); font: inherit; }
+    #ami-liste, #chat-box { margin-top: 1rem; }
+    #ami-liste li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; min-height: 44px; overflow-wrap: anywhere; }
+    #ami-liste li > span:first-child { flex: 1; }
+    #chat-box { height: 17rem; overflow-y: auto; padding: 1rem 1.2rem; border-radius: 10px; background: var(--brume); overflow-wrap: anywhere; }
+    .chat-ligne + .chat-ligne { margin-top: .4rem; }
+    .discret { color: var(--gris); }
+    .erreur { color: #a3183f; }
+    .en-ligne { color: #1c6b32; }
+    .lien { min-height: 44px; padding: 0 .4rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+    .chat-ligne .lien { min-height: 24px; font-size: .9rem; }
 
-    /* ===== Hero ===== */
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 40px 20px;
-    }
+    /* Discord */
+    .discord { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem 4rem; align-items: end; background: var(--jaune); }
 
-    .logo {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 6px;
-      color: var(--violet-clair);
-      border: 1px solid rgba(139, 92, 246, 0.45);
-      background: rgba(139, 92, 246, 0.08);
-      padding: 10px 26px;
-      border-radius: 999px;
-      margin-bottom: 34px;
-      text-transform: uppercase;
-      box-shadow: 0 0 24px rgba(139, 92, 246, 0.25);
-    }
+    /* Compte */
+    dialog { width: min(92vw, 25rem); padding: 1.75rem; border: 0; border-radius: 14px; color: var(--encre); }
+    dialog::backdrop { background: rgb(20 22 31 / .7); }
+    dialog h2 { font-size: 1.5rem; line-height: 1.2; }
+    .onglets { display: flex; gap: .5rem; margin-top: 1rem; }
+    .onglets button { flex: 1; min-height: 44px; border: 0; border-radius: 8px; background: var(--brume); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+    .onglets button[aria-pressed="true"] { background: var(--encre); color: #fff; }
+    dialog input { margin-top: .35rem; }
+    .msg { min-height: 1.6em; margin-top: .75rem; }
+    dialog .ligne { justify-content: space-between; }
 
-    .hero h1 {
-      font-size: clamp(2.1rem, 6.5vw, 4.2rem);
-      line-height: 1.15;
-      max-width: 900px;
-      margin-bottom: 22px;
-      background: linear-gradient(100deg, #ffffff 20%, var(--violet-clair) 55%, var(--violet) 90%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 26px rgba(139, 92, 246, 0.45));
-    }
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding: 2.5rem var(--marge); background: var(--encre); color: #fff; }
 
-    .hero .sous-titre {
-      color: var(--muted);
-      font-size: 1.2rem;
-      max-width: 620px;
-      margin-bottom: 46px;
-      line-height: 1.6;
+    @media (max-width: 760px) {
+      .ts-sampler > .other { flex-wrap: nowrap; gap: .5rem; }
+      .ts-sampler > .other button { flex: 1 1 0; min-width: 0; }
+      /* cinq noms ne tiennent pas sur un téléphone : le bouton Jouer affiche celui du jeu choisi */
+      .ts-sampler > .other span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .ts-sampler > .action { justify-self: stretch; margin-top: .75rem; }
+      .ts-sampler > .action > .ts-button { width: 100%; }
+      table { font-size: .9375rem; }
+      th, td { padding-right: .3rem; hyphens: auto; overflow-wrap: anywhere; }
+      kbd { min-width: 1.6em; margin: .1em 0; padding: .2em .4em; font-size: .85rem; }
+      .ts-sampler > .other img { inline-size: 100%; block-size: auto; aspect-ratio: 1; }
+      .jeux, .claviers, .codex, .social, .discord { grid-template-columns: minmax(0, 1fr); }
+      .jeu, .j5 .vue, .j5 > div:last-child { grid-column: 1; }
+      .j5 { display: block; }
+      .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .faits { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+      .faits dd + dt { margin-top: 1.25rem; }
+      .discord { justify-items: start; }
+      .vedette h3 { font-size: 1.3rem; overflow-wrap: anywhere; }
     }
-
-    /* ===== Boutons ===== */
-    .btn {
-      display: inline-block;
-      padding: 15px 38px;
-      border-radius: 999px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      border: none;
-      transition: transform 0.2s, box-shadow 0.25s, background 0.25s;
-    }
-
-    .btn-primaire {
-      background: linear-gradient(100deg, var(--violet-fonce), var(--violet) 60%, #a78bfa);
-      color: #fff;
-      box-shadow: 0 0 26px rgba(139, 92, 246, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-    }
-
-    .btn-primaire:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 0 44px rgba(139, 92, 246, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-    }
-
-    .btn-secondaire {
-      background: rgba(139, 92, 246, 0.07);
-      color: var(--violet-clair);
-      border: 2px solid var(--violet);
-      box-shadow: 0 0 18px rgba(139, 92, 246, 0.2);
-    }
-
-    .btn-secondaire:hover {
-      transform: translateY(-3px);
-      background: rgba(139, 92, 246, 0.18);
-      box-shadow: 0 0 36px rgba(139, 92, 246, 0.5);
-    }
-
-    .btn-fleche {
-      display: inline-block;
-      margin-left: 8px;
-      animation: descendre 1.5s infinite;
-    }
-
-    @keyframes descendre {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(6px); }
-    }
-
-    /* ===== Sections ===== */
-    section {
-      max-width: 940px;
-      margin: 0 auto;
-      padding: 100px 20px;
-    }
-
-    .titre-section {
-      font-size: clamp(1.6rem, 4vw, 2.3rem);
-      margin-bottom: 30px;
-      text-align: center;
-      color: #fff;
-      letter-spacing: 1px;
-    }
-
-    .titre-section::after {
-      content: "";
-      display: block;
-      width: 80px;
-      height: 4px;
-      border-radius: 4px;
-      background: linear-gradient(90deg, var(--violet-fonce), var(--violet-clair));
-      box-shadow: 0 0 14px rgba(139, 92, 246, 0.7);
-      margin: 16px auto 0;
-    }
-
-    .texte-but {
-      text-align: center;
-      font-size: 1.3rem;
-      line-height: 1.8;
-      color: var(--muted);
-      max-width: 720px;
-      margin: 0 auto 44px;
-    }
-
-    .texte-but strong {
-      color: var(--violet-clair);
-      font-weight: 600;
-    }
-
-    .centre { text-align: center; }
-
-    /* ===== Cartes ===== */
-    .grille-jeux {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 28px;
-      margin-top: 44px;
-    }
-
-    .carte-jeu {
-      position: relative;
-      background: linear-gradient(180deg, #120a1e, #0b0613);
-      border: 1px solid rgba(139, 92, 246, 0.25);
-      border-radius: 20px;
-      padding: 40px 28px;
-      text-align: center;
-      text-decoration: none;
-      color: var(--texte);
-      transition: transform 0.25s, border-color 0.25s, box-shadow 0.3s;
-      display: block;
-      overflow: hidden;
-    }
-
-    .carte-jeu::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.18), transparent 65%);
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-
-    .carte-jeu:hover {
-      transform: translateY(-8px);
-      border-color: var(--violet);
-      box-shadow: 0 0 40px rgba(139, 92, 246, 0.35);
-    }
-
-    .carte-jeu:hover::before { opacity: 1; }
-
-    .carte-jeu .emoji {
-      font-size: 3.2rem;
-      display: block;
-      margin-bottom: 18px;
-      filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.6));
-    }
-
-    .carte-jeu h3 {
-      font-size: 1.35rem;
-      margin-bottom: 12px;
-      color: #fff;
-    }
-
-    .carte-jeu p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.55;
-    }
-
-    .badge {
-      display: inline-block;
-      margin-top: 18px;
-      padding: 6px 18px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .badge-dispo {
-      background: rgba(139, 92, 246, 0.18);
-      color: var(--violet-clair);
-      border: 1px solid rgba(139, 92, 246, 0.5);
-      box-shadow: 0 0 12px rgba(139, 92, 246, 0.3);
-    }
-
-    .badge-bientot {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--muted);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    /* ===== Infos ===== */
-    .infos {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 22px;
-      margin-top: 40px;
-    }
-
-    .info-carte {
-      background: linear-gradient(180deg, #120a1e, #0b0613);
-      border-radius: 16px;
-      padding: 28px 22px;
-      border: 1px solid rgba(139, 92, 246, 0.2);
-      text-align: center;
-      transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
-    }
-
-    .info-carte:hover {
-      border-color: var(--violet);
-      transform: translateY(-4px);
-      box-shadow: 0 0 26px rgba(139, 92, 246, 0.25);
-    }
-
-    .info-carte .emoji {
-      font-size: 2rem;
-      display: block;
-      margin-bottom: 12px;
-      filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.55));
-    }
-
-    .info-carte h4 { color: #fff; margin-bottom: 10px; font-size: 1.05rem; }
-    .info-carte p { color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
-
-    /* ===== Compte / modal / chat ===== */
-    .btn-amis {
-      padding: 9px 14px; border-radius: 8px; border: 1px solid #8b5cf6;
-      background: linear-gradient(120deg, var(--violet-fonce), var(--violet));
-      color: #fff; font-weight: 600; cursor: pointer; font-family: inherit;
-    }
-    .btn-amis:hover { filter: brightness(1.2); }
-    .btn-mini {
-      padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(139,92,246,.6);
-      background: rgba(139,92,246,.12); color: var(--violet-clair);
-      font-weight: 600; cursor: pointer; font-family: inherit; font-size: .9rem;
-    }
-    .btn-mini:hover { background: rgba(139,92,246,.28); }
-    #compte-ui .pseudo {
-      display: inline-block; padding: 10px 22px; border-radius: 999px;
-      border: 1px solid rgba(139,92,246,.5); background: rgba(139,92,246,.1);
-      color: var(--violet-clair); font-weight: 600; margin-right: 10px;
-    }
-    .modal-fond {
-      position: fixed; inset: 0; background: rgba(5,3,8,.8); z-index: 50;
-      display: flex; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-fond.hidden { display: none; }
-    .modal {
-      background: linear-gradient(180deg, #120a1e, #0b0613);
-      border: 1px solid rgba(139,92,246,.5); border-radius: 18px;
-      padding: 34px 30px; width: min(94vw, 380px); text-align: center;
-      box-shadow: 0 0 50px rgba(139,92,246,.35);
-    }
-    .modal h3 { color: #fff; margin-bottom: 18px; }
-    .modal input {
-      width: 100%; padding: 11px 14px; margin: 6px 0; border-radius: 10px;
-      border: 1px solid #8b5cf6; background: #0b0613; color: var(--texte); font: inherit;
-    }
-    .modal .msg { color: #ff8fa3; font-size: .88rem; min-height: 1.2em; margin: 8px 0; }
-    .modal .onglets { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
-    .modal .onglets .btn-mini.on { background: var(--violet); color: #fff; }
-    #ami-liste li {
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(139,92,246,.08); border-radius: 8px; padding: 6px 10px; font-size: .9rem;
-    }
-    #ami-liste .retirer { cursor: pointer; color: #ff8fa3; background: none; border: none; font-size: 1rem; }
-    .chat-ligne { color: var(--muted); }
-    .chat-ligne b { color: var(--violet-clair); }
-
-    /* ===== Améliorations : nav collante, titre animé, apparitions, confettis ===== */
-    nav {
-      position: sticky; top: 0; z-index: 40;
-      display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;
-      padding: 14px 16px;
-      background: rgba(5, 3, 8, 0.85);
-      border-bottom: 1px solid rgba(139, 92, 246, 0.3);
-      backdrop-filter: blur(8px);
-    }
-    nav a {
-      color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.95rem;
-      transition: color 0.2s, text-shadow 0.2s;
-    }
-    nav a:hover { color: var(--violet-clair); text-shadow: 0 0 12px rgba(139, 92, 246, 0.8); }
-
-    .hero h1 .mot {
-      display: inline-block; opacity: 0;
-      animation: monter 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
-      animation-delay: calc(var(--i) * 0.12s);
-    }
-    @keyframes monter {
-      from { opacity: 0; transform: translateY(60px) rotate(4deg); }
-      to   { opacity: 1; transform: none; }
-    }
-    .hero .sous-titre, .hero .btn, #compte-ui { opacity: 0; animation: monter 0.8s forwards; }
-    .hero .sous-titre { animation-delay: 1s; }
-    .hero .btn { animation-delay: 1.3s; }
-    #compte-ui { animation-delay: 1.5s; }
-
-    .logo { animation: pulse 2.5s ease-in-out infinite; }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 24px rgba(139, 92, 246, 0.25); }
-      50%      { box-shadow: 0 0 48px rgba(139, 92, 246, 0.6); }
-    }
-
-    /* apparition au défilement */
-    .app { opacity: 0; transform: translateY(34px); transition: opacity 0.7s ease, transform 0.7s ease; }
-    .app.visible { opacity: 1; transform: none; }
-
-    .carte-jeu:hover { transform: translateY(-8px) rotate(-1.2deg) scale(1.02); }
-    .carte-jeu .emoji { transition: transform 0.3s; }
-    .carte-jeu:hover .emoji { transform: scale(1.18) rotate(6deg); }
-
-    .confetti {
-      position: fixed; top: -20px; width: 10px; height: 16px; border-radius: 2px;
-      pointer-events: none; z-index: 60; animation: tombe 3s linear forwards;
-    }
-    @keyframes tombe { to { transform: translateY(110vh) rotate(540deg); } }
-
-    #haut {
-      position: fixed; right: 18px; bottom: 18px; z-index: 40;
-      width: 46px; height: 46px; border-radius: 50%;
-      border: 2px solid var(--violet); background: rgba(13, 7, 20, 0.85);
-      color: var(--violet-clair); font-size: 1.2rem; font-family: inherit; cursor: pointer;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.3s, transform 0.3s;
-      box-shadow: 0 0 18px rgba(139, 92, 246, 0.4);
-    }
-    #haut.visible { opacity: 1; pointer-events: auto; }
-    #haut:hover { transform: translateY(-4px); }
-
-    /* ===== Pied de page ===== */
-    footer {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--muted);
-      font-size: 0.9rem;
-      border-top: 1px solid rgba(139, 92, 246, 0.2);
-      background: rgba(139, 92, 246, 0.04);
-    }
-
-    footer .nom { color: var(--violet-clair); font-weight: 700; letter-spacing: 3px; }
-    footer a { color: var(--violet-clair); text-decoration: none; }
-    footer a:hover { text-shadow: 0 0 12px rgba(139, 92, 246, 0.8); }
-
-    /* ===== Mobile en PAYSAGE : tout tient sur l'écran ===== */
-    @media (max-width: 950px) and (orientation: landscape) {
-      section { padding: 26px 16px; }
-      .hero { min-height: auto; padding: 24px 16px 18px; }
-      .logo { margin-bottom: 12px; padding: 7px 18px; font-size: 0.8rem; letter-spacing: 4px; }
-      .hero h1 { margin-bottom: 10px; }
-      .hero .sous-titre { font-size: 0.95rem; margin-bottom: 16px; }
-      .hero .btn { padding: 10px 24px; font-size: 0.9rem; }
-      .titre-section { margin-bottom: 12px; }
-      .titre-section::after { margin: 8px auto 0; width: 60px; }
-      .texte-but { font-size: 1rem; margin-bottom: 14px; }
-      .grille-jeux { gap: 12px; margin-top: 14px; }
-      .carte-jeu { padding: 16px 12px; border-radius: 16px; }
-      .carte-jeu .emoji { font-size: 1.9rem; margin-bottom: 6px; }
-      .carte-jeu h3 { font-size: 1rem; margin-bottom: 5px; }
-      .carte-jeu p { font-size: 0.78rem; line-height: 1.35; }
-      .badge { margin-top: 8px; padding: 3px 12px; font-size: 0.66rem; }
-      .infos { gap: 10px; margin-top: 14px; }
-      .info-carte { padding: 12px 10px; border-radius: 12px; }
-      .info-carte .emoji { font-size: 1.3rem; margin-bottom: 4px; }
-      .info-carte h4 { font-size: 0.88rem; margin-bottom: 4px; }
-      .info-carte p { font-size: 0.76rem; line-height: 1.35; }
-      nav { padding: 8px 10px; gap: 12px; }
-      nav a { font-size: 0.8rem; }
-      footer { padding: 14px; font-size: 0.78rem; }
-      #haut { right: 10px; bottom: 10px; width: 38px; height: 38px; font-size: 1rem; }
-    }
-
-    /* écrans très bas en paysage (téléphone) : on resserre encore plus */
-    @media (max-width: 950px) and (orientation: landscape) and (max-height: 440px) {
-      .hero { padding: 14px 12px 10px; }
-      .hero h1 { font-size: 1.7rem; margin-bottom: 6px; }
-      .hero .sous-titre { font-size: 0.85rem; margin-bottom: 10px; max-width: 90%; }
-      section { padding: 14px 12px; }
-      .texte-but { margin-bottom: 8px; font-size: 0.9rem; }
-      .carte-jeu { padding: 12px 10px; }
-      .carte-jeu p { font-size: 0.72rem; }
-    }
-
-    /* tactile : pas d'effets "hover" collants, zones de touche plus grandes */
-    @media (pointer: coarse) {
-      .carte-jeu:hover, .info-carte:hover, .btn-primaire:hover, .btn-secondaire:hover { transform: none; }
-      nav a { padding: 8px 12px; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Décor : halos violets animés + étoiles -->
-  <div class="fond"></div>
-  <div class="halo halo-1"></div>
-  <div class="halo halo-2"></div>
-  <div class="etoiles"></div>
-
-  <!-- ======== NAVIGATION COLLANTE ======== -->
-  <nav>
-    <a href="#accueil">Accueil</a>
-    <a href="#but">Le but</a>
-    <a href="#infos">Infos</a>
-    <a href="#communaute">Communauté</a>
-    <a href="#stats">Tes stats</a>
+<header class="ts-sampler" id="accueil">
+  <nav class="menu" data-ts-menu>
+    <a rel="home" href="#accueil">F.G.F.P</a>
     <a href="#jeux">Nos jeux</a>
+    <a href="#stats">Tes stats</a>
+    <a href="#communaute">Communauté</a>
+    <a href="https://discord.gg/UxnRebhuE" target="_blank" rel="noopener">Discord</a>
   </nav>
+  <h1 class="title">Des jeux gratuits et drôles</h1>
+  <p class="context">Choisis un jeu et lance-le dans ton navigateur, sans rien installer.</p>
+  <!-- Pour ajouter un jeu à l'éventail (5 maximum) : une image ici et un bouton plus bas, dans le même ordre -->
+  <taste-fan class="work">
+    <img src="accueil/livre.webp" width="800" height="500" alt="Purificateur de livre : une plume chasse des taches sur une page dessinée à l'encre">
+    <img src="accueil/mine.webp" width="800" height="500" alt="La Mine Profonde : un mineur avance dans un tunnel étayé">
+    <img src="accueil/empereur.webp" width="1056" height="660" alt="Batailles de l'Empereur : des soldats vus de dessus près d'un chemin">
+    <img class="pixel" src="accueil/cube.png" width="800" height="500" alt="Cube Creatures : cinq créatures sortent de leurs caisses">
+    <img class="pixel" src="accueil/carnaval.png" width="1280" height="800" alt="Carnaval de garde : l'entrée du carnaval illuminée, avec des visiteurs qui attendent">
+  </taste-fan>
+  <div class="other" role="group" aria-label="Choisir un jeu">
+    <button type="button" aria-pressed="false" data-href="jeux/purificateur-de-livre.html" data-jouer="Jouer à Purificateur de livre" data-scene="#1b2850"><img src="accueil/livre.webp" width="800" height="500" alt=""><span>Purificateur de livre</span></button>
+    <button type="button" aria-pressed="false" data-href="jeux/mine-profonde.html" data-jouer="Jouer à La&nbsp;Mine&nbsp;Profonde" data-scene="#5a3a20"><img src="accueil/mine.webp" width="800" height="500" alt=""><span>La Mine Profonde</span></button>
+    <button type="button" aria-pressed="false" data-href="jeux/bataille-empereur.html" data-jouer="Jouer aux Batailles de l'Empereur" data-scene="#355a2a"><img src="accueil/empereur.webp" width="1056" height="660" alt=""><span>Batailles de l'Empereur</span></button>
+    <button type="button" aria-pressed="false" data-href="jeux/cube-creatures.html" data-jouer="Jouer à Cube Creatures" data-scene="#1c4f9e"><img class="pixel" src="accueil/cube.png" width="800" height="500" alt=""><span>Cube Creatures</span></button>
+    <button type="button" aria-pressed="true" data-href="jeux/cirque-de-garde.html" data-jouer="Jouer au Carnaval de garde" data-scene="#a3183f"><img class="pixel" src="accueil/carnaval.png" width="1280" height="800" alt=""><span>Carnaval de garde</span></button>
+  </div>
+  <div class="action"><a class="ts-button" id="jouer" href="jeux/cirque-de-garde.html">Jouer au Carnaval de garde</a></div>
+</header>
 
-  <!-- ======== ACCUEIL / TITRE ======== -->
-  <header class="hero" id="accueil">
-    <span class="logo">F.G.F.P</span>
-
-    <h1>Bienvenue sur le site du projet F.G.F.P</h1>
-    <p class="sous-titre">La plateforme de jeux gratuits, drôles et accessibles à tous 🎮</p>
-
-    <!-- Bouton "Nos jeux" sous le titre : descend tout en bas vers la section jeux -->
-    <a class="btn btn-primaire" href="#jeux">
-      Nos jeux <span class="btn-fleche">↓</span>
-    </a>
-
-    <!-- Compte : connexion / inscription -->
-    <div id="compte-ui" style="margin-top:26px"></div>
-  </header>
-
-  <!-- ======== LE BUT DU PROJET ======== -->
-  <section id="but">
-    <h2 class="titre-section">Le but du projet</h2>
-    <p class="texte-but">
-      Le but de ce projet est de créer une plateforme de <strong>jeux gratuits</strong>
-      en ligne et <strong>drôles</strong>, étant <strong>accessible à tous</strong>.
-    </p>
-    <div class="centre">
-      <!-- Bouton "Rejoindre le serveur Discord" -->
-      <a class="btn btn-secondaire" href="https://discord.gg/UxnRebhuE" target="_blank" rel="noopener">Rejoindre le serveur Discord 💬</a>
-    </div>
-  </section>
-
-  <!-- ======== INFOS ======== -->
-  <section id="infos">
-    <h2 class="titre-section">Infos</h2>
-    <div class="infos">
-      <div class="info-carte">
-        <span class="emoji">🆓</span>
-        <h4>100 % gratuit</h4>
-        <p>Tous nos jeux sont entièrement gratuits, sans paiement caché.</p>
-      </div>
-      <div class="info-carte">
-        <span class="emoji">😄</span>
-        <h4>Drôles</h4>
-        <p>Des jeux pensés pour rigoler et passer un bon moment.</p>
-      </div>
-      <div class="info-carte">
-        <span class="emoji">🌍</span>
-        <h4>Accessible à tous</h4>
-        <p>Simple à lancer, dans ton navigateur, sans installation.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======== COMMUNAUTÉ : AMIS + CHAT ======== -->
-  <section id="communaute">
-    <h2 class="titre-section">Communauté</h2>
-    <div class="infos">
-      <div class="info-carte" style="text-align:left">
-        <span class="emoji">👥</span>
-        <h4>Mes amis</h4>
-        <div style="display:flex;gap:8px;margin:10px 0">
-          <input id="ami-input" placeholder="Pseudo d'un ami…" style="flex:1;padding:9px 12px;border-radius:8px;border:1px solid #8b5cf6;background:#120a1e;color:#ece9f7;font:inherit">
-          <button class="btn-amis" id="ami-ajouter">＋</button>
-        </div>
-        <ul id="ami-liste" style="list-style:none;display:flex;flex-direction:column;gap:6px"></ul>
-      </div>
-      <div class="info-carte" style="text-align:left">
-        <span class="emoji">💬</span>
-        <h4>Chat du projet</h4>
-        <div id="chat-box" style="height:170px;overflow-y:auto;background:#0b0613;border:1px solid rgba(139,92,246,.3);border-radius:10px;padding:10px;margin:10px 0;font-size:.88rem;display:flex;flex-direction:column;gap:6px"></div>
-        <div style="display:flex;gap:8px">
-          <input id="chat-input" placeholder="Écris un message…" style="flex:1;padding:9px 12px;border-radius:8px;border:1px solid #8b5cf6;background:#120a1e;color:#ece9f7;font:inherit">
-          <button class="btn-amis" id="chat-envoyer">➤</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======== TES STATS (remplies quand tu joues) ======== -->
-  <section id="stats">
-    <h2 class="titre-section">Tes stats</h2>
-    <div class="infos">
-      <div class="info-carte"><span class="emoji">🪶</span><h4 id="st-anomalies">0</h4><p>Anomalies effacées</p></div>
-      <div class="info-carte"><span class="emoji">📚</span><h4 id="st-chapitre">—</h4><p>Meilleur chapitre atteint</p></div>
-      <div class="info-carte"><span class="emoji">🎮</span><h4 id="st-parties">0</h4><p>Parties lancées</p></div>
-      <div class="info-carte"><span class="emoji">🏆</span><h4 id="st-victoires">0</h4><p>Livres purifiés</p></div>
-      <div class="info-carte"><span class="emoji">💀</span><h4 id="st-morts">0</h4><p>Pages perdues</p></div>
-      <div class="info-carte"><span class="emoji">⛏️</span><h4 id="st-profondeur">0 m</h4><p>Record de profondeur (La Mine)</p></div>
-    </div>
-  </section>
-
-  <!-- ======== LE SITE EN CHIFFRES (visiteurs) ======== -->
-  <section id="visiteurs">
-    <h2 class="titre-section">Le site en chiffres</h2>
-    <div class="infos">
-      <div class="info-carte"><span class="emoji">🌍</span><h4 id="nb-visites-site">…</h4><p>Visites du site (toutes les personnes)</p></div>
-      <div class="info-carte"><span class="emoji">⭐</span><h4 id="nb-fideles">…</h4><p>Utilisateurs fidèles (+ de 5 visites)</p></div>
-      <div class="info-carte"><span class="emoji">👤</span><h4 id="mes-visites">0</h4><p>Tes visites (depuis maintenant)</p></div>
-    </div>
-  </section>
-
-  <!-- ======== NOS JEUX (tout en bas) ======== -->
-  <section id="jeux">
-    <h2 class="titre-section">Nos jeux</h2>
-    <div class="grille-jeux">
-
-      <!-- Case "Purificateur de livre" : redirection vers la nouvelle version du jeu -->
-      <a class="carte-jeu" id="carte-jeu-lien"
-         href="jeux/purificateur-de-livre.html">
-        <span class="emoji">📖✨</span>
-        <h3>Purificateur de livre</h3>
-        <p>Plonge dans le Livre des Anomalies et purifie-le de toutes ses anomalies&nbsp;!</p>
-        <span class="badge badge-dispo">▶ Disponible</span>
-      </a>
-
-      <!-- Case "La Mine Profonde" -->
-      <a class="carte-jeu" href="jeux/mine-profonde.html">
-        <span class="emoji">⛏️</span>
-        <h3>La Mine Profonde</h3>
-        <p>Avance dans les tunnels au fond de la mine&nbsp;: saute les crevasses, mine les minerais, résous les énigmes, gagne le mini-jeu des veines d'or et esquive les monstres&nbsp;! Mode 2 joueurs sur le même clavier.</p>
-        <span class="badge badge-dispo">▶ Disponible</span>
-      </a>
-
-      <!-- Case "Batailles de l'Empereur" -->
-      <a class="carte-jeu" href="jeux/bataille-empereur.html">
-        <span class="emoji">🥁</span>
-        <h3>Batailles de l'Empereur</h3>
-        <p>Vue de dessus, époque Napoléon : combat aux côtés de tes soldats contre des vagues d'ennemis ! Fusils et uniformes à débloquer, niveaux, difficulté croissante. Jouable à 2 sur le même clavier.</p>
-        <span class="badge badge-dispo">▶ Disponible</span>
-      </a>
-
-
-      <!-- Case "Carnaval de garde" -->
-      <a class="carte-jeu" href="cirque-de-garde.html">
-        <span class="emoji">🎪🛡️</span>
+<main>
+  <section class="bande" id="jeux">
+    <h2>Nos jeux</h2>
+    <div class="jeux">
+      <a class="jeu j1" href="jeux/cirque-de-garde.html">
+        <div class="vue"><img class="pixel" src="accueil/carnaval.png" width="1280" height="800" alt="" loading="lazy"></div>
         <h3>Carnaval de garde</h3>
-        <p>Agent de sécurité en pixel art : contrôle les visiteurs le matin, patrouille la nuit et débloque des cosmétiques le dimanche.</p>
-        <span class="badge badge-dispo">▶ Disponible</span>
+        <p>Tu es l'agent de sécurité du carnaval. Contrôle les visiteurs le matin, patrouille la nuit et débloque des cosmétiques le dimanche.</p>
+        <span class="go">Jouer</span>
       </a>
-
-      <!-- Case "Cube Creatures" -->
-      <a class="carte-jeu" href="cube-creatures.html">
-        <span class="emoji">🧊🐾</span>
-        <h3>Cube Creatures</h3>
-        <p>Ouvre des cubes, découvre 112 créatures pixel art, leurs raretés et variantes, puis complète ton Codex.</p>
-        <span class="badge badge-dispo">▶ Disponible</span>
+      <a class="jeu j2" id="carte-jeu-lien" href="jeux/purificateur-de-livre.html">
+        <div class="vue"><img src="accueil/livre.webp" width="800" height="500" alt="" loading="lazy"></div>
+        <h3>Purificateur de livre</h3>
+        <p>Plonge dans le Livre des Anomalies et efface toutes les taches et les fautes avec ta plume.</p>
+        <span class="go" id="livre-etat">Jouer</span>
       </a>
+      <a class="jeu j3" href="jeux/mine-profonde.html">
+        <div class="vue"><img src="accueil/mine.webp" width="800" height="500" alt="" loading="lazy"></div>
+        <h3>La Mine Profonde</h3>
+        <p>Saute les crevasses, mine les minerais, résous les énigmes et esquive les monstres. Jusqu'où iras-tu&nbsp;?</p>
+        <span class="go">Jouer</span>
+      </a>
+      <a class="jeu j4" href="jeux/bataille-empereur.html">
+        <div class="vue"><img src="accueil/empereur.webp" width="1056" height="660" alt="" loading="lazy"></div>
+        <h3>Batailles de l'Empereur</h3>
+        <p>À l'époque de Napoléon, combats aux côtés de tes soldats contre des vagues d'ennemis de plus en plus fortes. Fusils et uniformes à débloquer.</p>
+        <span class="go">Jouer</span>
+      </a>
+      <a class="jeu j5" href="jeux/cube-creatures.html">
+        <div class="vue"><img class="pixel" src="accueil/cube.png" width="800" height="500" alt="" loading="lazy"></div>
+        <div>
+          <h3>Cube Creatures</h3>
+          <p>Ouvre tes caisses, découvre des créatures en pixel art plus ou moins rares, avec leurs variantes, puis complète ton Codex.</p>
+          <span class="go">Jouer</span>
+        </div>
+      </a>
+    </div>
+    <p class="suite">Un prochain jeu F.G.F.P est en préparation.</p>
+  </section>
 
-      <!-- Prochain jeu (à venir) -->
-      <div class="carte-jeu" aria-disabled="true">
-        <span class="emoji">🕹️</span>
-        <h3>Le prochain jeu</h3>
-        <p>Une nouvelle aventure F.G.F.P arrive bientôt… Reste connecté&nbsp;!</p>
-        <span class="badge badge-bientot">Bientôt</span>
+  <section class="bande deux" id="a-deux">
+    <h2>Deux joueurs, un seul clavier</h2>
+    <p class="intro">Ces deux jeux se jouent aussi à deux sur le même ordinateur. Voici les touches de chacun.</p>
+    <div class="claviers">
+      <div>
+        <h3>La Mine Profonde</h3>
+        <table>
+          <thead><tr><th scope="col">Action</th><th scope="col">Joueur 1</th><th scope="col">Joueur 2</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Bouger</th><td><kbd>Q</kbd><kbd>D</kbd></td><td><kbd>←</kbd><kbd>→</kbd></td></tr>
+            <tr><th scope="row">Sauter</th><td><kbd>Z</kbd> <kbd>Espace</kbd></td><td><kbd>↑</kbd></td></tr>
+            <tr><th scope="row">Piocher</th><td><kbd>E</kbd> ou clic</td><td><kbd>Entrée</kbd></td></tr>
+          </tbody>
+        </table>
+        <a class="bouton jaune" href="jeux/mine-profonde.html">Jouer à La Mine Profonde</a>
       </div>
-
+      <div>
+        <h3>Batailles de l'Empereur</h3>
+        <table>
+          <thead><tr><th scope="col">Action</th><th scope="col">Joueur 1</th><th scope="col">Joueur 2</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Bouger</th><td><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></td><td><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></td></tr>
+            <tr><th scope="row">Tirer</th><td>Souris et clic</td><td><kbd>Entrée</kbd></td></tr>
+            <tr><th scope="row">Baïonnette</th><td><kbd>E</kbd></td><td><kbd>Maj droite</kbd></td></tr>
+          </tbody>
+        </table>
+        <a class="bouton jaune" href="jeux/bataille-empereur.html">Jouer aux Batailles de l'Empereur</a>
+      </div>
     </div>
   </section>
 
-  <footer>
-    <p><span class="nom">F.G.F.P</span> — Plateforme de jeux gratuits et drôles, accessibles à tous.</p>
-    <p><a href="#accueil">↑ Retour en haut</a></p>
-  </footer>
+  <section class="bande codex" id="codex">
+    <div>
+      <h2>124 créatures à trouver</h2>
+      <p class="intro">En voici douze du Codex de Cube Creatures. Touche une créature pour lire sa fiche.</p>
+      <a class="bouton jaune" href="jeux/cube-creatures.html">Jouer à Cube Creatures</a>
+    </div>
+    <div>
+      <div class="vedette" aria-live="polite">
+        <div class="creature" id="cr-image" style="--i:11"></div>
+        <div><h3 id="cr-nom">Orbidragon</h3><p id="cr-type">Lumière, légendaire</p><p id="cr-texte">Un dragon qui porte un anneau d’étoiles.</p></div>
+      </div>
+      <div class="choix" id="cr-choix" role="group" aria-label="Choisir une créature"></div>
+    </div>
+  </section>
 
-  <button id="haut" title="Remonter en haut">↑</button>
+  <section class="bande but" id="but">
+    <h2>Notre but&nbsp;: créer une plateforme de jeux gratuits en ligne et drôles, accessible à tous</h2>
+  </section>
+
+  <section class="bande" id="infos" aria-label="Infos pratiques">
+    <dl class="faits">
+      <dt>Le prix</dt><dd>Tous les jeux sont entièrement gratuits, sans paiement caché.</dd>
+      <dt>L'installation</dt><dd>Aucune. Chaque jeu s'ouvre dans une page de ton navigateur.</dd>
+      <dt>Le compte</dt><dd>Il est facultatif. Il sert à avoir des amis, écrire dans le chat et sauvegarder ta progression dans un fichier.</dd>
+    </dl>
+  </section>
+
+  <section class="bande stats" id="stats">
+    <h2>Tes stats</h2>
+    <p class="intro" id="stats-vide" hidden>Joue à Purificateur de livre et à La Mine Profonde&nbsp;: tes exploits s'écriront ici tout seuls.</p>
+    <dl class="chiffres">
+      <div><dt>Anomalies effacées</dt><dd id="st-anomalies">0</dd></div>
+      <div><dt>Meilleur chapitre atteint</dt><dd id="st-chapitre">—</dd></div>
+      <div><dt>Parties lancées</dt><dd id="st-parties">0</dd></div>
+      <div><dt>Livres purifiés</dt><dd id="st-victoires">0</dd></div>
+      <div><dt>Pages perdues</dt><dd id="st-morts">0</dd></div>
+      <div><dt>Record de profondeur (La Mine)</dt><dd id="st-profondeur">0 m</dd></div>
+    </dl>
+  </section>
+
+  <section class="bande" id="communaute">
+    <h2>Communauté</h2>
+    <p class="intro">Les comptes, les amis et le chat sont enregistrés sur cet ordinateur. Ils servent à ceux qui le partagent avec toi.</p>
+    <div id="compte-ui"></div>
+    <div class="social">
+      <div>
+        <h3>Mes amis</h3>
+        <form id="ami-form">
+          <label for="ami-input">Pseudo d'un ami</label>
+          <div class="ligne"><input id="ami-input" maxlength="16" autocomplete="off"><button class="bouton">Ajouter</button></div>
+        </form>
+        <ul id="ami-liste"></ul>
+      </div>
+      <div>
+        <h3>Chat du projet</h3>
+        <div id="chat-box" tabindex="0" role="log" aria-label="Messages du chat"></div>
+        <form id="chat-form">
+          <label for="chat-input">Ton message</label>
+          <div class="ligne"><input id="chat-input" autocomplete="off"><button class="bouton">Envoyer</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="bande discord" id="discord">
+    <div>
+      <h2>Parle avec nous sur Discord</h2>
+      <p class="intro">Le serveur du projet est ouvert à tous les joueurs.</p>
+    </div>
+    <a class="bouton" href="https://discord.gg/UxnRebhuE" target="_blank" rel="noopener">Rejoindre le serveur</a>
+  </section>
+
+  <section class="bande" id="visiteurs">
+    <h2>Le site en chiffres</h2>
+    <dl class="chiffres">
+      <div><dt>Visites du site, tout le monde compris</dt><dd id="nb-visites-site">…</dd></div>
+      <div><dt>Joueurs fidèles, venus plus de 5 fois</dt><dd id="nb-fideles">…</dd></div>
+      <div><dt>Tes visites</dt><dd id="mes-visites">0</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <p>F.G.F.P, jeux gratuits et drôles, accessibles à tous.</p>
+  <a href="#accueil">Retour en haut</a>
+</footer>
+
+<dialog id="modal-compte" aria-labelledby="cmp-titre">
+  <form id="cmp-form">
+    <h2 id="cmp-titre">Mon compte F.G.F.P</h2>
+    <div class="onglets">
+      <button type="button" id="ong-connexion" aria-pressed="true">Connexion</button>
+      <button type="button" id="ong-creer" aria-pressed="false">Créer un compte</button>
+    </div>
+    <label for="cmp-pseudo">Pseudo</label>
+    <input id="cmp-pseudo" maxlength="16" autocomplete="username">
+    <label for="cmp-mdp">Mot de passe</label>
+    <input id="cmp-mdp" type="password" autocomplete="current-password">
+    <p class="msg erreur" id="cmp-msg" role="alert"></p>
+    <div class="ligne">
+      <button class="bouton" id="cmp-valider">Se connecter</button>
+      <button type="button" class="bouton clair" id="cmp-fermer">Fermer</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
+/* ===== Éventail : le bouton Jouer et la couleur suivent le jeu choisi ===== */
+(function(){
+  var hero=document.getElementById("accueil"),lien=document.getElementById("jouer"),
+      choix=hero.querySelectorAll(".other button");
+  hero.addEventListener("fanchange",function(e){
+    var b=choix[e.detail.index];
+    lien.href=b.dataset.href;lien.textContent=b.dataset.jouer;
+    hero.style.setProperty("--scene",b.dataset.scene);
+  });
+})();
+
+/* ===== Codex : fiches reprises de cube-creatures.html ===== */
+(function(){
+  var F=[["Brasillon","Feu","Commun","Un renardeau dont le toupet chauffe quand il rit."],
+    ["Ploufin","Eau","Commun","Ses branchies roses captent les rumeurs des rivières."],
+    ["Cailloudon","Terre","Commun","Il dort si longtemps que la mousse le prend pour un rocher."],
+    ["Zéphyrin","Air","Commun","Un oisillon rond porté par le moindre courant."],
+    ["Givrours","Glace","Peu commun","Son ventre est un glaçon qui ne fond jamais."],
+    ["Voltiméduse","Foudre","Peu commun","Elle flotte avant l’orage et crépite de joie."],
+    ["Champillon","Nature","Peu commun","Ses spores dessinent de petites cartes au trésor."],
+    ["Lumiphal","Lumière","Rare","Un papillon de nuit qui garde l’aube dans ses ailes."],
+    ["Nocturlux","Ombre","Rare","Un chat-chauve-souris qui collectionne les reflets."],
+    ["Prismacrabe","Cristal","Épique","Sa carapace divise la lumière en mélodies."],
+    ["Boulonix","Métal","Épique","Un automate curieux qui répare ses propres rêves."],
+    ["Orbidragon","Lumière","Légendaire","Un dragon qui porte un anneau d’étoiles."]];
+  var zone=document.getElementById("cr-choix");
+  F.forEach(function(f,i){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("aria-label",f[0]);b.setAttribute("aria-pressed",i===F.length-1);
+    b.innerHTML='<div class="creature" style="--i:'+i+'"></div>';
+    b.onclick=function(){
+      zone.querySelector('[aria-pressed="true"]').setAttribute("aria-pressed","false");
+      b.setAttribute("aria-pressed","true");
+      document.getElementById("cr-image").style.setProperty("--i",i);
+      document.getElementById("cr-nom").textContent=f[0];
+      document.getElementById("cr-type").textContent=f[1]+", "+f[2].toLowerCase();
+      document.getElementById("cr-texte").textContent=f[3];
+    };
+    zone.appendChild(b);
+  });
+})();
+
 // Lit les stats et la partie en cours enregistrées par le jeu "Purificateur de livre"
 (function(){
   var CH=["I","II","III","IV","V","VI"];
@@ -697,35 +430,18 @@
     document.getElementById("st-parties").textContent=s.parties||0;
     document.getElementById("st-victoires").textContent=s.victoires||0;
     document.getElementById("st-morts").textContent=s.morts||0;
-  }else{
-    var mine=null;try{mine=JSON.parse(localStorage.getItem("fgfp_mine")||"null")}catch(e){}
-    document.getElementById("stats").querySelector(".infos").innerHTML=
-      '<div class="info-carte" style="grid-column:1/-1"><span class="emoji">🪶</span><h4>Aucune stat pour l\'instant</h4><p>Joue à Purificateur de livre : tes exploits s\'écriront ici tout seuls !</p></div>'+
-      '<div class="info-carte"><span class="emoji">⛏️</span><h4>'+(mine&&mine.record?mine.record+" m":"0 m")+'</h4><p>Record de profondeur (La Mine)</p></div>';
-  }
+  }else document.getElementById("stats-vide").hidden=false;
   var p=null;try{p=JSON.parse(localStorage.getItem("fgfp_partie")||"null")}catch(e){}
   if(p&&p.wi<6){
-    document.querySelector("#jeux .badge-dispo").textContent=
-      "▶ Reprendre · Chapitre "+(CH[p.wi]||p.wi+1)+" · page "+((p.pg||0)+1)+"/3";
-    document.getElementById("carte-jeu-lien").href="jeux/purificateur-de-livre.html#reprendre";
+    var url="jeux/purificateur-de-livre.html#reprendre";
+    document.getElementById("livre-etat").textContent=
+      "Reprendre au chapitre "+(CH[p.wi]||p.wi+1)+", page "+((p.pg||0)+1)+" sur 3";
+    document.getElementById("carte-jeu-lien").href=url;
+    var b=document.querySelector('.other [data-href*="purificateur"]');
+    b.dataset.href=url;b.dataset.jouer="Reprendre Purificateur de livre";
   }
 })();
 </script>
-
-<div class="modal-fond hidden" id="modal-compte">
-  <div class="modal">
-    <h3>👤 Mon compte F.G.F.P</h3>
-    <div class="onglets">
-      <button class="btn-mini on" id="ong-connexion">Connexion</button>
-      <button class="btn-mini" id="ong-creer">Créer un compte</button>
-    </div>
-    <input id="cmp-pseudo" placeholder="Pseudo" maxlength="16" autocomplete="off">
-    <input id="cmp-mdp" type="password" placeholder="Mot de passe">
-    <p class="msg" id="cmp-msg"></p>
-    <button class="btn btn-primaire" id="cmp-valider" style="padding:12px 30px">Se connecter</button>
-    <div style="margin-top:14px"><button class="btn-mini" id="cmp-fermer">Fermer</button></div>
-  </div>
-</div>
 
 <script>
 /* ===== Comptes, amis et chat (enregistrement local sur cet ordi) ===== */
@@ -733,6 +449,7 @@
   var CHAPS=["I","II","III","IV","V","VI"];
   function lire(k,d){try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}}
   function ecrire(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(x){return "&#"+x.charCodeAt(0)+";"})}
   var comptes=lire("fgfp_comptes","{}");
   var session=lire("fgfp_session","null");
   // l'ancien système admin est retiré : on nettoie les anciens drapeaux admin
@@ -755,23 +472,24 @@
   function hash(s){return btoa(unescape(encodeURIComponent("fgfp::"+s)))}
   function majUi(){
     if(session&&comptes[session]){
-      var btns='<span class="pseudo">👤 '+session+'</span> <button class="btn-mini" id="btn-deco">Déconnexion</button>';
-      btns+=' <button class="btn-mini" id="btn-sauve">💾 Sauvegarder</button>';
-      btns+=' <button class="btn-mini" id="btn-restaure">📂 Restaurer</button>';
+      var btns='<span class="pseudo">Connecté : '+esc(session)+'</span> <button class="bouton clair" id="btn-sauve">Télécharger ma sauvegarde</button>';
+      btns+=' <button class="bouton clair" id="btn-restaure">Restaurer une sauvegarde</button>';
+      btns+=' <button class="lien" id="btn-deco">Se déconnecter</button>';
       ui.innerHTML=btns;
       document.getElementById("btn-deco").onclick=function(){session=null;ecrire("fgfp_session",null);majUi();rendreAmis();rendreChat()};
       document.getElementById("btn-sauve").onclick=sauvegarder;
       document.getElementById("btn-restaure").onclick=restaurer;
     }else{
-      ui.innerHTML='<button class="btn btn-secondaire" id="btn-compte" style="padding:12px 30px">👤 Compte / Connexion</button>';
-      document.getElementById("btn-compte").onclick=function(){modal.classList.remove("hidden")};
+      ui.innerHTML='<button class="bouton" id="btn-compte">Se connecter ou créer un compte</button>';
+      document.getElementById("btn-compte").onclick=function(){modal.showModal()};
     }
     rendreAmis();rendreChat();
   }
-  ongConn.onclick=function(){mode="connexion";ongConn.classList.add("on");ongCreer.classList.remove("on");valide.textContent="Se connecter";msg.textContent=""};
-  ongCreer.onclick=function(){mode="creer";ongCreer.classList.add("on");ongConn.classList.remove("on");valide.textContent="Créer mon compte";msg.textContent=""};
-  document.getElementById("cmp-fermer").onclick=function(){modal.classList.add("hidden")};
-  valide.onclick=function(){
+  ongConn.onclick=function(){mode="connexion";ongConn.setAttribute("aria-pressed","true");ongCreer.setAttribute("aria-pressed","false");valide.textContent="Se connecter";msg.textContent=""};
+  ongCreer.onclick=function(){mode="creer";ongCreer.setAttribute("aria-pressed","true");ongConn.setAttribute("aria-pressed","false");valide.textContent="Créer mon compte";msg.textContent=""};
+  document.getElementById("cmp-fermer").onclick=function(){modal.close()};
+  document.getElementById("cmp-form").onsubmit=function(e){
+    e.preventDefault();
     var p=document.getElementById("cmp-pseudo").value.trim(),
         m=document.getElementById("cmp-mdp").value;
     if(!p||!m){msg.textContent="Remplis le pseudo et le mot de passe.";return}
@@ -779,10 +497,10 @@
       if(comptes[p]){msg.textContent="Ce pseudo existe déjà.";return}
       if(m.length<4){msg.textContent="Mot de passe : au moins 4 caractères.";return}
       comptes[p]={h:hash(m),amis:[]};ecrire("fgfp_comptes",comptes);
-      session=p;ecrire("fgfp_session",p);modal.classList.add("hidden");majUi();
+      session=p;ecrire("fgfp_session",p);modal.close();majUi();
     }else{
       if(!comptes[p]||comptes[p].h!==hash(m)){msg.textContent="Pseudo ou mot de passe incorrect.";return}
-      session=p;ecrire("fgfp_session",p);modal.classList.add("hidden");majUi();
+      session=p;ecrire("fgfp_session",p);modal.close();majUi();
     }
   };
 
@@ -827,11 +545,12 @@
   }
   /* ---- Amis (système complet : demandes, acceptation, statut en ligne) ---- */
   var amiIn=document.getElementById("ami-input"),amiL=document.getElementById("ami-liste");
-  document.getElementById("ami-ajouter").onclick=function(){
-    if(!session){amiL.innerHTML='<li style="color:#a79fc4">Connecte-toi pour ajouter des amis.</li>';return}
+  document.getElementById("ami-form").onsubmit=function(e){
+    e.preventDefault();
+    if(!session){amiHtml="";amiL.innerHTML='<li class="erreur">Connecte-toi pour ajouter des amis.</li>';return}
     var a=amiIn.value.trim();
     if(!a)return;
-    if(!comptes[a]){msg.textContent="";amiIn.value="";amiL.innerHTML='<li style="color:#ff8fa3">Le pseudo "'+a+'" n\'existe pas encore sur cet ordi. Fais créer un compte à ton ami !</li>';return}
+    if(!comptes[a]){msg.textContent="";amiIn.value="";amiHtml="";amiL.innerHTML='<li class="erreur">Le pseudo "'+esc(a)+'" n\'existe pas encore sur cet ordi. Fais créer un compte à ton ami !</li>';return}
     if(a===session){amiIn.value="";return}
     comptes[a].demandes=comptes[a].demandes||[];
     comptes[session].demandes=comptes[session].demandes||[];
@@ -846,24 +565,26 @@
     var pr;try{pr=JSON.parse(localStorage.getItem("fgfp_presence")||"{}")}catch(e){pr={}}
     return (Date.now()-(pr[a]||0))<15000;
   }
+  var amiHtml="";
   function rendreAmis(){
-    if(!session){amiL.innerHTML='<li style="color:#a79fc4">Connecte-toi pour voir tes amis.</li>';return}
+    if(!session){amiHtml="";amiL.innerHTML='<li class="discret">Connecte-toi pour voir tes amis.</li>';return}
     comptes[session].amis=comptes[session].amis||[];
     comptes[session].demandes=comptes[session].demandes||[];
     var h="";
     // demandes reçues
     if(comptes[session].demandes.length){
-      h+='<li style="color:#ffd34d;font-weight:bold;margin-bottom:4px">📬 Demandes d\'ami :</li>';
+      h+='<li><b>Demandes d\'ami</b></li>';
       h+=comptes[session].demandes.map(function(a){
-        return '<li><span>🔔 '+a+'</span> <button class="btn-mini accepter" data-ok="'+a+'">✓ Accepter</button> <button class="retirer" data-no="'+a+'" title="Refuser">✕</button></li>';
+        return '<li><span>'+esc(a)+'</span><button class="lien accepter" data-ok="'+esc(a)+'">Accepter</button><button class="lien retirer" data-no="'+esc(a)+'">Refuser</button></li>';
       }).join("");
     }
     var amis=comptes[session].amis;
     h+=amis.length?amis.map(function(a){
-      var st=enLigne(a)?'<span style="color:#3fd47f">● en ligne</span>':'<span style="color:#6a6390">● hors ligne</span>';
-      return '<li><span>👤 '+a+' '+st+'</span><button class="retirer" data-a="'+a+'" title="Retirer">✕</button></li>';
-    }).join(""):'<li style="color:#a79fc4">Aucun ami pour l\'instant. Demande leur pseudo !</li>';
-    amiL.innerHTML=h;
+      var st=enLigne(a)?'<span class="en-ligne">en ligne</span>':'<span class="discret">hors ligne</span>';
+      return '<li><span>'+esc(a)+' '+st+'</span><button class="lien retirer" data-a="'+esc(a)+'">Retirer</button></li>';
+    }).join(""):'<li class="discret">Aucun ami pour l\'instant. Demande leur pseudo !</li>';
+    if(h===amiHtml&&amiL.childElementCount)return;
+    amiHtml=h;amiL.innerHTML=h;
     var b;
     b=amiL.querySelectorAll(".accepter");for(var i=0;i<b.length;i++)b[i].onclick=function(){
       var a=this.dataset.ok;
@@ -874,8 +595,8 @@
       ecrire("fgfp_comptes",comptes);rendreAmis();
     };
     b=amiL.querySelectorAll(".retirer");for(var i=0;i<b.length;i++)b[i].onclick=function(){
-      if(this.dataset.ok){ // refuser une demande
-        var a=this.dataset.ok;
+      if(this.dataset.no){ // refuser une demande
+        var a=this.dataset.no;
         comptes[session].demandes=comptes[session].demandes.filter(function(x){return x!==a});
         ecrire("fgfp_comptes",comptes);return rendreAmis();
       }
@@ -896,12 +617,12 @@
   var chatB=document.getElementById("chat-box"),chatI=document.getElementById("chat-input");
   function rendreChat(){
     var msgs=lire("fgfp_chat","[]");
-    if(!msgs.length){chatB.innerHTML='<span style="color:#a79fc4;font-style:italic">Aucun message. Lance la discussion !</span>';return}
+    if(!msgs.length){chatB.innerHTML='<span class="discret">Aucun message. Lance la discussion !</span>';return}
     chatB.innerHTML=msgs.map(function(m,idx){
-      var nom=m.u;
-      return '<div class="chat-ligne"><b>'+nom+'</b> : '+m.t.replace(/</g,"&lt;")+
-        ' <span style="opacity:.5;font-size:.75rem">'+m.h+'</span>'+
-        (session&&m.u===session?' <button class="retirer" data-i="'+idx+'" title="Supprimer mon message">✕</button>':'')+
+      var nom=esc(m.u);
+      return '<div class="chat-ligne"><b>'+nom+'</b> : '+esc(m.t)+
+        ' <span class="discret">'+esc(m.h)+'</span>'+
+        (session&&m.u===session?' <button class="lien retirer" data-i="'+idx+'" aria-label="Supprimer mon message">Supprimer</button>':'')+
         '</div>';
     }).join("");
     var boutons=chatB.querySelectorAll(".retirer");
@@ -911,10 +632,9 @@
     };
     chatB.scrollTop=chatB.scrollHeight;
   }
-  document.getElementById("chat-envoyer").onclick=envoyer;
-  chatI.addEventListener("keydown",function(e){if(e.key=="Enter")envoyer()});
+  document.getElementById("chat-form").onsubmit=function(e){e.preventDefault();envoyer()};
   function envoyer(){
-    if(!session){chatB.innerHTML='<span style="color:#ff8fa3">Connecte-toi avec ton compte pour écrire dans le chat !</span>';return}
+    if(!session){chatB.innerHTML='<span class="erreur">Connecte-toi avec ton compte pour écrire dans le chat !</span>';return}
     var t=chatI.value.trim();if(!t)return;
     var msgs=lire("fgfp_chat","[]");
     var h=new Date();
@@ -935,52 +655,6 @@
 </script>
 
 <script>
-/* ===== Titre animé, apparitions au défilement, confettis, bouton haut ===== */
-(function(){
-  // Titre : chaque mot monte avec un petit décalage
-  var h1=document.querySelector(".hero h1");
-  if(h1){
-    var mots=h1.textContent.split(" ");
-    h1.innerHTML=mots.map(function(m,i){return '<span class="mot" style="--i:'+i+'">'+m+'</span>'}).join(" ");
-  }
-  // Apparition au défilement
-  var cibles=document.querySelectorAll("section .titre-section, section .info-carte, .grille-jeux .carte-jeu, .texte-but, .centre");
-  for(var i=0;i<cibles.length;i++)cibles[i].classList.add("app");
-  if("IntersectionObserver" in window){
-    var io=new IntersectionObserver(function(es){
-      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("visible");io.unobserve(e.target)}});
-    },{threshold:.15});
-    cibles.forEach(function(c){io.observe(c)});
-  }else{
-    cibles.forEach(function(c){c.classList.add("visible")});
-  }
-  // Confettis violets quand on clique sur "Nos jeux"
-  function confetti(n){
-    var cols=["#8b5cf6","#c4b5fd","#6d28d9","#ffffff","#a855f7"];
-    for(var i=0;i<(n||26);i++){
-      var d=document.createElement("div");
-      d.className="confetti";
-      d.style.background=cols[i%cols.length];
-      d.style.left=Math.random()*100+"vw";
-      d.style.animationDelay=Math.random()*0.7+"s";
-      document.body.appendChild(d);
-      (function(x){setTimeout(function(){x.remove()},4000)})(d);
-    }
-  }
-  var bj=document.querySelector('.hero a[href="#jeux"]');
-  if(bj)bj.addEventListener("click",function(){confetti()});
-  // Bouton "retour en haut"
-  var bt=document.getElementById("haut");
-  if(bt){
-    bt.onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};
-    window.addEventListener("scroll",function(){
-      bt.classList.toggle("visible",(window.scrollY||document.documentElement.scrollTop)>600);
-    });
-  }
-})();
-</script>
-
-<script>
 /* ===== Compteur de visiteurs (sans serveur — Abacus + localStorage) ===== */
 (function(){
   function lire(k,d){try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}}
@@ -995,6 +669,8 @@
     el.textContent=mes;
     if(mes>5)el.title="Utilisateur fidèle !";
   }
+
+  if(/^(localhost|127\.0\.0\.1|)$/.test(location.hostname))return; // un test sur ton ordi ne compte pas
 
   /* 2) compteurs globaux (le ?cb= évite la mise en cache par le navigateur) */
   function majCompteur(id,url){
