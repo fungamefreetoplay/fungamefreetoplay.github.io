@@ -738,12 +738,6 @@
   // l'ancien système admin est retiré : on nettoie les anciens drapeaux admin
   for(var pp in comptes){if(comptes[pp]&&comptes[pp].admin){delete comptes[pp].admin;delete comptes[pp].role}}
 
-  // Compte propriétaire (créé automatiquement)
-  if(!comptes["rubis.croissant"]){
-    comptes["rubis.croissant"]={h:hash("modo_propriétaire"),amis:[]};
-    ecrire("fgfp_comptes",comptes);
-  }
-
   var modal=document.getElementById("modal-compte"),
       ui=document.getElementById("compte-ui"),
       msg=document.getElementById("cmp-msg"),
