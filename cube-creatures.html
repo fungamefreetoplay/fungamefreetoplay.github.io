@@ -21,6 +21,7 @@ button:hover:enabled{background:#4a1fa0;transform:translateY(-1px)}button:disabl
 </style>
 </head>
 <body>
+<a href="../index.html" style="display:block;max-width:720px;margin:8px auto;padding:10px;background:#2c1266;color:#ffd35a;border:2px solid #9b4dff;text-align:center;text-decoration:none;font-weight:bold">← Retour au site FGFP</a>
 <main id="app"></main>
 <script>
 const $=s=>document.querySelector(s),R=Math.random;
@@ -75,11 +76,13 @@ for(let n=0;n<112;n++){
 {const seen={};C.forEach(c=>{let m=c[0];if(seen[m])c[0]=m+' '+(++seen[m]);else seen[m]=1})}
 const stats=i=>{const r=C[i][2];return{PV:60+(i*7%25)+r*3,Attaque:30+(i*13%20)+r*2,Défense:28+(i*11%22)+r*2,Vitesse:25+(i*17%30)}};
 const SKILL=['Braise','Vague','Secousse','Rafale','Givre','Arc','Spores','Éclat','Ombre','Prisme','Laser','Comète'];
-const FR=[['Rareté',null],['Néon','#39ff9a'],['Diamant','#bff4ff'],['Feu','#ff6a2a'],['Galaxie','#8a7bff']];
+const FR=[['Rareté',null],['Néon','#39ff9a'],['Diamant','#bff4ff'],['Feu','#ff6a2a'],['Galaxie','#8a7bff'],['Or rose','#ff9ec4'],['Émeraude','#2fe08a']];
+const PRIX=[0,15,40,25,60,30,30];
 const today=()=>new Date().toLocaleDateString('fr-CA');
 let S={day:'',left:3,pity:0,own:{},hist:[],joined:'',pseudo:'Gardien',mute:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cubes')||'{}'))}catch(e){}
 S.joined=S.joined||today();
+S.skins=S.skins||[...new Set([0,...Object.values(S.own).map(o=>o.p||0)])];
 const save=()=>{try{localStorage.setItem('cubes',JSON.stringify(S))}catch(e){}};
 const refill=()=>{if(S.day!==today()){S.day=today();S.left=3;save()}};
 
@@ -220,7 +223,14 @@ async function credits(){
   box.append(btn(done?'✔ Réclamé':ok?'Réclamer':'Pas encore',()=>{if(daily?S.claims[id]==today():S.claims[id])return;S.claims[id]=daily?today():1;S.cr=(S.cr||0)+gain;save();credits()},done||!ok));a.append(box)});
  a.append(node('div','box','♻️ Recyclage : chaque doublon rapporte automatiquement '+DUP.map((x,k)=>RAR[k][0]+' +'+x).join(', ')+'.'),btn('🛒 Dépenser mes crédits',shop));
 }
-function shop(){const a=screen('Boutique');a.append(node('div','box',`<h2>💎 ${S.cr||0} crédits</h2>`));const g=node('div','g');SHOP.forEach((s,k)=>{const d=node('div','box');d.append(cv(28,34,(c,t)=>{c.clearRect(0,0,28,34);crate(c,CR(s.min),2,5,t)}),node('div','',`<b>${s.name}</b><br>${RAR[s.min][0]} ou mieux`),btn(`Choisir · ${s.price}`,()=>boxes(s),(S.cr||0)<s.price));g.append(d)});a.append(g)}
+function acheter(k,label,apres){let sure=false;const b=btn(label,()=>{const cr=S.cr||0;if(S.skins.includes(k))return;
+ if(cr<PRIX[k]){b.textContent=`Il manque ${PRIX[k]-cr} crédits`;return}
+ if(!sure){sure=true;b.textContent=`Appuyez encore pour payer ${PRIX[k]}`;b.style.background='#a86a00';return}
+ S.cr=cr-PRIX[k];S.skins.push(k);save();apres()});return b}
+function shop(){const a=screen('Boutique');a.append(node('div','box',`<h2>💎 ${S.cr||0} crédits</h2>`));const g=node('div','g');SHOP.forEach((s,k)=>{const d=node('div','box');d.append(cv(28,34,(c,t)=>{c.clearRect(0,0,28,34);crate(c,CR(s.min),2,5,t)}),node('div','',`<b>${s.name}</b><br>${RAR[s.min][0]} ou mieux`),btn(`Choisir · ${s.price}`,()=>boxes(s),(S.cr||0)<s.price));g.append(d)});
+ const cos=node('div','g');FR.forEach(([name,col],k)=>{if(!k)return;const d=node('div','box');
+  d.append(cv(28,34,(c,t)=>{c.clearRect(0,0,28,34);crate(c,0,2,5,t,0,null,col)}),node('div','',`<b>${name}</b>`),S.skins.includes(k)?btn('✔ Acquis',()=>{},true):acheter(k,`Acheter · ${PRIX[k]}`,shop));cos.append(d)});
+ a.append(node('h2','','Caisses'),g,node('h2','','Cosmétiques'),node('div','box','Achetés une fois, utilisables sur toutes vos créatures depuis leur fiche. Aucun effet sur les statistiques.'),cos)}
 function codex(found=''){
  const a=screen('CODEX'),n=Object.keys(S.own).length,bar=node('div','row'),grid=node('div','codex');
  const sel=(list,first)=>{const s=document.createElement('select');s.setAttribute('aria-label',first);s.add(new Option(first,''));list.forEach((x,k)=>s.add(new Option(x,k)));return s};
@@ -244,7 +254,7 @@ function card(i,v){
  a.append(cv(28,29,(g,t)=>{g.clearRect(0,0,28,29);cube(g,i,v,0,0,t)},'big'));
  a.append(node('div','box',`N° ${String(i+1).padStart(4,'0')} · <span style="color:${RAR[c[2]][1]}">${RAR[c[2]][0]}</span> · ${c[1]} · Niveau ${o.n} · XP ${o.n*100}<p>${c[5]}</p><p>Catégorie : ${c[7]} · Personnalité : ${c[8]}</p>${Object.entries(s).map(([k,x])=>k+' '+x).join(' · ')}<br>Compétences : Charge, ${SKILL[el.indexOf(c[1])]}<br>Variante affichée : ${VAR[v]}`));
  const row=node('div','row');o.v.forEach(x=>row.append(btn(VAR[x],()=>card(i,x))));
- const pr=node('div','row');FR.forEach((f,k)=>pr.append(btn(((o.p||0)==k?'✔ ':'')+f[0],()=>{o.p=k;save();card(i,v)})));
+ const pr=node('div','row');FR.forEach((f,k)=>{const has=S.skins.includes(k);if(!has){pr.append(acheter(k,`🔒 ${f[0]} · ${PRIX[k]}`,()=>{o.p=k;save();card(i,v)}));return}pr.append(btn(((o.p||0)==k?'✔ ':'')+f[0],()=>{o.p=k;save();card(i,v)}))});
  a.append(node('div','box','Variantes obtenues'),row,node('div','box','Ornements de la caisse (cosmétique)'),pr,btn(o.fav?'★ Retirer des favoris':'☆ Ajouter aux favoris',()=>{o.fav=!o.fav;save();card(i,v)}),btn('Retour au CODEX',()=>codex()));
 }
 (function loop(ms){live.forEach(([c,f])=>f(c.getContext('2d'),(ms||0)/1000));requestAnimationFrame(loop)})();
