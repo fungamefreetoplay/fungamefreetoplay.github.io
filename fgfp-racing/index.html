@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FGFP Racing</title>
+<meta name="claude:search" content="FGFP Racing est un jeu de course arcade rétro en pixel art. On pilote et on drifte sur un circuit inspiré de Lyon, puis on personnalise sa voiture.">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<a href="../../index.html" style="display:block;max-width:900px;margin:8px auto;padding:8px;background:#2a1248;color:#ffd34d;border:2px solid #8b5cf6;text-align:center;text-decoration:none;font-weight:bold">← Retour au site FGFP</a>
+<canvas id="screen" width="384" height="216"></canvas>
+<main id="menu"><h1>FGFP<span>Racing</span></h1><nav id="nav">
+<button data-go="play">Jouer</button><button data-go="garage">Garage</button><button data-go="tracks">Circuits</button><button data-go="custom">Personnalisation</button><button data-go="settings">Paramètres</button></nav></main>
+<section id="panel" hidden><h2 id="ptitle"></h2><canvas id="preview" width="120" height="70"></canvas><div id="pbody"></div><button id="back">Retour au menu</button></section>
+<div id="hud" hidden><span id="info"></span><button id="quit">Menu</button></div>
+<div id="touch" hidden><div><button data-k="left">◀</button><button data-k="right">▶</button></div><div><button data-k="drift">Drift</button><button data-k="brake">Frein</button><button data-k="gas">Gaz</button></div></div>
+<script src="js/progression.js"></script><script src="js/tracks.js"></script><script src="js/car.js"></script><script src="js/controls.js"></script><script src="js/game.js"></script><script src="js/main.js"></script>
+</body></html>
