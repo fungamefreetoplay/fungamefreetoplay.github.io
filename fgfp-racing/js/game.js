@@ -1,13 +1,17 @@
-const cv=document.getElementById('screen'), g=cv.getContext('2d'), W=384, H=216, LEN=Lyon.length*SEG, MAX=6000;
+const cv=document.getElementById('screen'), g=cv.getContext('2d'), W=384, H=216, MAX=6000;
+let T, Road, LEN;
+function setTrack(i){ T=TRACKS[i]; Road=T.road; LEN=Road.length*SEG; }
+setTrack(Save.data.track);
 const Game={ racing:false, a:0, h:0, pos:0, x:0, v:0, lap:1, t:0, boost:0, charge:0, smoke:[], rivals:[], done:false,
   start(){
+    setTrack(Save.data.track);
     Object.assign(this,{racing:true,done:false,a:0,h:0,pos:0,x:0,v:0,lap:1,t:-3,boost:0,charge:0,smoke:[],total:0});
-    this.rivals=Array.from({length:7},(_,i)=>({d:400+i*350, x:(i%3-1)*.55, v:3900+i*130+Save.data.diff*350, paint:['#ff2f5f','#2f8cff','#ffd83d','#3ddc5a','#fff','#ff8a1f','#28d8d0'][i]}));
+    this.rivals=Array.from({length:7},(_,i)=>({id:i+1,d:400+i*350, x:(i%3-1)*.55, v:3900+i*130+Save.data.diff*350, paint:['#ff2f5f','#2f8cff','#ffd83d','#3ddc5a','#fff','#ff8a1f','#28d8d0'][i]}));
   },
   update(dt){
     if(!this.racing){ this.a=this.h=0; this.pos=(this.pos+2200*dt)%LEN; this.x=0; return; }
     this.t+=dt; if(this.t<0||this.done) return;
-    const C=CARS[Save.data.car], s=Lyon[Math.floor(this.pos/SEG)], p=this.v/MAX, dir=(Keys.right?1:0)-(Keys.left?1:0);
+    const C=CARS[Save.data.car], s=Road[Math.floor(this.pos/SEG)], p=this.v/MAX, dir=(Keys.right?1:0)-(Keys.left?1:0);
     const drift=Keys.drift&&dir&&p>.35;
     if(drift){ this.charge=Math.min(2,this.charge+dt); this.smoke.push({x:W/2+(Math.random()-.5)*60,y:H-14,a:1}); }
     else if(this.charge){ if(this.charge>.6) this.boost=this.charge; this.charge=0; }
@@ -39,30 +43,27 @@ const Game={ racing:false, a:0, h:0, pos:0, x:0, v:0, lap:1, t:0, boost:0, charg
   },
   place(){ return 1+this.rivals.filter(r=>r.d>this.total).length; },
   finish(){
-    this.done=true; this.lap=Save.data.laps; const d=Save.data, key=this.t/d.laps; if(!d.best||key<d.best) d.best=key;
+    this.done=true; this.lap=Save.data.laps; const d=Save.data, key=this.t/d.laps; if(!d.bests[d.track]||key<d.bests[d.track]) d.bests[d.track]=key;
     this.result=`Arrivée : ${this.place()}/8\n`+Save.reward(this.place(),d.laps,d.diff);
   },
   draw(){
     const r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,Math.ceil(w),Math.ceil(h));};
-    ['#35207a','#62309a','#a2409f','#e05b8c','#ff8c6b','#ffc06a'].forEach((c,i)=>r(c,0,i*18,W,19));
+    T.sky.forEach((c,i)=>r(c,0,i*36,W,37));
     const base=Math.floor(this.pos/SEG), frac=this.pos%SEG/SEG, off=((-this.h*170+200)%520+520)%520-200;
-    // Fourvière (colline + basilique) et tour Part-Dieu
-    g.fillStyle='#3b2a6e'; g.beginPath(); g.ellipse(95+off,112,100,48,0,Math.PI,0); g.fill();
-    r('#f3e6d0',78+off,48,34,20); [76,86,100,110].forEach(a=>{r('#f3e6d0',a+off,38,6,14); r('#c9573f',a+off,35,6,4);});
-    r('#c9573f',300+off,66,14,44); r('#ffd83d',304+off,58,6,8);
-    r('#2c7a55',0,108,W,H-108);
-    let x=0, dx=-Lyon[base].curve*frac; const pts=[];
+    drawMark(g,T.n,off,r);
+    r(T.ground,0,108,W,H-108);
+    let x=0, dx=-Road[base].curve*frac; const pts=[];
     for(let n=0;n<90;n++){
-      const s=Lyon[(base+n)%Lyon.length], z=(n+1-frac)*SEG, k=170/z;
-      pts.push({sx:W/2+(x-this.x*1000)*k-this.a*(170-k*710), sy:108+420*k, w:1000*k, k, s, i:(base+n)%Lyon.length, z});
+      const s=Road[(base+n)%Road.length], z=(n+1-frac)*SEG, k=170/z;
+      pts.push({sx:W/2+(x-this.x*1000)*k-this.a*(170-k*710), sy:108+420*k, w:1000*k, k, s, i:(base+n)%Road.length, z});
       x+=dx*9; dx+=s.curve;
     }
     for(let n=pts.length-2;n>=0;n--){
       const a=pts[n+1], b=pts[n], odd=(b.i>>2)&1;
       const quad=(c,l1,r1,l2,r2)=>{g.fillStyle=c;g.beginPath();g.moveTo(l1,a.sy);g.lineTo(r1,a.sy);g.lineTo(r2,b.sy+1);g.lineTo(l2,b.sy+1);g.fill();};
       const band=(c,f,t)=>quad(c,a.sx+a.w*f,a.sx+a.w*t,b.sx+b.w*f,b.sx+b.w*t);
-      r(odd?'#2c7a55':'#25694b',0,a.sy,W,b.sy-a.sy+1);
-      if(b.s.zone==='quai'){ band(odd?'#2476d8':'#2f86e8',1.45,30); band('#cbb9a0',1.2,1.45); }
+      r(T.ground,0,a.sy,W,b.sy-a.sy+1); if(odd) r('#00000018',0,a.sy,W,b.sy-a.sy+1);
+      if(b.s.zone==='quai'){ band(T.water,1.45,30); band('#cbb9a0',1.2,1.45); }
       band(odd?'#fff':'#ff2f5f',-1.12,1.12); band(odd?'#48435f':'#514b69',-1,1);
       if(odd){ band('#ffe9a0',-.35,-.31); band('#ffe9a0',.31,.35); }
       if(b.i<3) band('#fff',-1,1);
@@ -72,15 +73,15 @@ const Game={ racing:false, a:0, h:0, pos:0, x:0, v:0, lap:1, t:0, boost:0, charg
       }
       if(b.i%5===0) for(const side of [-1,1]){
         const sx=b.sx+side*b.w*(side>0&&b.s.zone==='quai'?1.3:1.9), u=b.k*1000/100, h=(b.i*7)%3;
-        if(b.s.zone==='parc'||(b.s.zone==='quai'&&side>0)){ r('#5a3520',sx-2*u,b.sy-22*u,4*u,22*u); r('#1f8a4c',sx-13*u,b.sy-44*u,26*u,24*u); r('#35b865',sx-8*u,b.sy-50*u,16*u,12*u); }
+        if(b.s.zone==='parc'||(b.s.zone==='quai'&&side>0)){ r('#5a3520',sx-2*u,b.sy-22*u,4*u,22*u); if(T.palm){ r('#1f8a4c',sx-18*u,b.sy-30*u,36*u,6*u); r('#35b865',sx-10*u,b.sy-35*u,20*u,6*u); } else { r('#1f8a4c',sx-13*u,b.sy-44*u,26*u,24*u); r('#35b865',sx-8*u,b.sy-50*u,16*u,12*u); } }
         else{
-          const vieux=b.s.zone==='vieux', bw=(vieux?50:70)*u, bh=(vieux?75:90+h*20)*u, left=sx-(side<0?bw:0);
-          r(['#e8a04c','#e56f61','#f2d27a'][h],left,b.sy-bh,bw,bh); r('#a8432f',left-2*u,b.sy-bh-9*u,bw+4*u,10*u);
+          const vieux=b.s.zone==='vieux', bw=(vieux?50:70)*u, bh=(vieux?75:90+h*20)*(vieux?1:T.tall)*u, left=sx-(side<0?bw:0);
+          r(T.b[h],left,b.sy-bh,bw,bh); r('#a8432f',left-2*u,b.sy-bh-9*u,bw+4*u,10*u);
           if(u>.15) for(let fy=12;fy<bh/u-12;fy+=18) for(let fx=8;fx<bw/u-8;fx+=16) r((fx+fy+b.i)%3?'#3b2a6e':'#ffe27a',left+fx*u,b.sy-bh+fy*u,7*u,10*u);
         }
       }
       if(this.racing) for(const v of this.rivals){
-        const gap=v.d-this.total; if(gap>=n*SEG&&gap<(n+1)*SEG&&gap>150) drawCar(g,b.sx+v.x*b.w,b.sy,b.w/150,{paint:v.paint,neon:'#000',spoiler:true,body:v.paint});
+        const gap=v.d-this.total; if(gap>=n*SEG&&gap<(n+1)*SEG&&gap>150) drawCar(g,b.sx+v.x*b.w,b.sy,b.w/150,{paint:v.paint,neon:'#000',spoiler:true,body:v.paint,id:v.id,w:CARS[v.id].w});
       }
     }
     if(!this.racing) return;

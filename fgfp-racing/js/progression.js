@@ -8,14 +8,14 @@ const COLORS=[['Violet','#a63cff'],['Rose','#ff2fb0'],['Jaune','#ffc61a'],['Bleu
 const PARTS={body:['Carrosserie',250],rimF:['Jantes avant',120],rimR:['Jantes arrière',120],wing:['Aileron',150],neon:['Néons',400],smoke:['Fumée',350],sticker:['Autocollant',300]};
 const BASE={body:'#a63cff',rimF:'#b9b7c9',rimR:'#b9b7c9',wing:'#1b1830',neon:'',smoke:'#eeeeee',sticker:'',spoiler:false};
 const Save={
-  data:{car:0,cars:[0],looks:{},owned:[],goals:[],credits:600,xp:0,level:1,diff:1,laps:3,sound:true,best:null},
+  data:{track:0,bests:{},car:0,cars:[0],looks:{},owned:[],goals:[],credits:600,xp:0,level:1,diff:1,laps:3,sound:true,best:null},
   load(){ try{
     const s=localStorage.getItem('fgfp2');
     if(s) Object.assign(this.data,JSON.parse(s));
     else { const o=JSON.parse(localStorage.getItem('fgfp'))||{}; this.data.credits+=o.credits||0; this.data.best=o.best||null; }
   }catch(e){} },
   store(){ try{ localStorage.setItem('fgfp2',JSON.stringify(this.data)); }catch(e){} },
-  look(id=this.data.car){ return {...BASE,...this.data.looks[id],w:CARS[id].w,h:CARS[id].h}; },
+  look(id=this.data.car){ return {id,...BASE,...this.data.looks[id],w:CARS[id].w,h:CARS[id].h}; },
   set(part,val){ const d=this.data; d.looks[d.car]={...d.looks[d.car],[part]:val}; this.store(); },
   tune(k){ return [1,2,3].filter(n=>this.data.owned.includes(`${k}${this.data.car}-${n}`)).length; },
   pay(n){ if(this.data.credits<n) return false; this.data.credits-=n; return true; },
@@ -26,6 +26,7 @@ const Save={
     d.xp+=xp;
     while(d.xp>=this.need()){
       d.xp-=this.need(); d.level++; cr+=200; msg.push(`Niveau ${d.level} atteint`);
+      TRACKS.forEach(t=>{ if(t.lvl===d.level) msg.push(`Circuit ${t.n} débloqué`); });
       CARS.forEach((c,i)=>{ if(c.lvl===d.level&&!d.cars.includes(i)){ d.cars.push(i); msg.push(`${c.n} débloquée`); } });
     }
     [['first','Première arrivée',true,200],['podium','Premier podium',place<=3,300],['win','Première victoire',place===1,500]]

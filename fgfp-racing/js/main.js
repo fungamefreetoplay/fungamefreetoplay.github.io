@@ -63,8 +63,12 @@ function open(name){
     }
   }
   if(name==='tracks'){
-    text('Lyon : quais du Rhône, Presqu’île, Vieux Lyon et parc.'+(d.best?` Meilleur tour moyen : ${d.best.toFixed(1)} s.`:''));
-    btn('Courir à Lyon',play); text('Prochaines destinations : Tokyo, Nice, Annecy.');
+    text(`Niveau ${d.level}. Choisis un circuit débloqué pour courir.`);
+    TRACKS.forEach((t,i)=>{
+      const open=d.level>=t.lvl, best=d.bests[i];
+      btn(open?`${t.n}${best?` · ${best.toFixed(1)} s/tour`:''}`:`${t.n} · niveau ${t.lvl}`,()=>{ d.track=i; Save.store(); play(); },d.track===i);
+      $('pbody').lastChild.disabled=!open;
+    });
   }
   if(name==='settings'){
     text('Nombre de tours'); [1,3,5].forEach(n=>opt(n+' tour'+(n>1?'s':''),'laps',n));
